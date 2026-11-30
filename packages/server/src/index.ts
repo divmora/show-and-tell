@@ -88,7 +88,9 @@ const presignedTickets = new Map<string, PresignedTicket>();
 
 // Presigned URL generation endpoint (Simulates AWS S3, Cloudflare R2, Supabase)
 app.post('/api/upload/presigned-url', (req, res) => {
-  const { filename, mimeType, method = 'PUT' } = req.body ?? {};
+  const { filename, mimeType, method: requestedMethod } = req.body ?? {};
+  const isPost = String(requestedMethod ?? 'PUT').toUpperCase() === 'POST';
+  const method = isPost ? 'POST' : 'PUT';
   const ticketId = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
   const ext = path.extname(filename || '') || (mimeType?.includes('json') ? '.json' : '.webm');
   const savedFilename = `show-and-tell-direct-${ticketId}${ext}`;
@@ -99,9 +101,7 @@ app.post('/api/upload/presigned-url', (req, res) => {
     createdAt: Date.now()
   });
 
-  const isPost = method.toUpperCase() === 'POST';
-
-  console.log(`[ShowAndTell Server] Generated presigned ${method} ticket:`, {
+  console.log('[ShowAndTell Server] Generated presigned %s ticket:', method, {
     ticketId,
     savedFilename,
     mimeType
