@@ -16,7 +16,9 @@ import type {
   TelestratorConfig,
   DrawingTool,
   DrawingPoint,
-  DrawingEventData
+  DrawingEventData,
+  VideoClickStyle,
+  VideoClickEffectsConfig
 } from '@divmora/show-and-tell';
 
 export type {
@@ -30,7 +32,9 @@ export type {
   TelestratorConfig,
   DrawingTool,
   DrawingPoint,
-  DrawingEventData
+  DrawingEventData,
+  VideoClickStyle,
+  VideoClickEffectsConfig
 };
 
 export interface UseShowAndTellOptions extends ShowAndTellConfig {

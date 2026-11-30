@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const countdownOption = document.getElementById('countdownOption');
   const audioMeterOption = document.getElementById('audioMeterOption');
   const clickRippleOption = document.getElementById('clickRippleOption');
+  const videoClickEffectsOption = document.getElementById('videoClickEffectsOption');
   const spotlightOption = document.getElementById('spotlightOption');
   const floatingUiCheckbox = document.getElementById('floatingUi');
   const previewModalCheckbox = document.getElementById('previewModal');
@@ -388,6 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
     countdownOption,
     audioMeterOption,
     clickRippleOption,
+    videoClickEffectsOption,
     spotlightOption,
     floatingUiCheckbox,
     previewModalCheckbox,
@@ -539,7 +541,9 @@ document.addEventListener('DOMContentLoaded', () => {
         diagnostics: diagnosticsOptionCheckbox ? diagnosticsOptionCheckbox.checked : true,
         countdown: countdownOption ? (countdownOption.checked ? 3 : 0) : 3,
         audioMeter: audioMeterOption ? audioMeterOption.checked : true,
-        clickRipple: clickRippleOption ? clickRippleOption.checked : true,
+        // With baked-in click effects, leave clickRipple to the SDK default so clicks don't show twice.
+        clickRipple: videoClickEffectsOption?.checked ? undefined : (clickRippleOption ? clickRippleOption.checked : true),
+        videoClickEffects: videoClickEffectsOption?.checked ? { style: 'ripple' } : undefined,
         spotlight: spotlightOption ? spotlightOption.checked : false,
         ui: floatingUiCheckbox.checked,
         hotkeys: document.getElementById('hotkeysOption')?.checked ?? true,
