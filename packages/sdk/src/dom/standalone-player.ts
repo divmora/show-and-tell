@@ -9,10 +9,31 @@ export interface StandalonePlayerOptions {
   cameraDataUri?: string;
 }
 
+// Escape text placed in HTML element content or quoted attribute values.
+function escapeHtmlText(value: unknown): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Serialize a value as a JS literal that is safe inside an inline <script>:
+// `<`, `>` and the U+2028/U+2029 line separators can't end the script or the literal.
+function toInlineScriptJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
 export function generateStandalonePlayerHtml(options: StandalonePlayerOptions): string {
-  const jsonEvents = JSON.stringify(options.events).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
-  const jsonDiagnostics = JSON.stringify(options.diagnostics || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
-  const title = options.title || `ShowAndTell DOM Session Replay - ${options.sessionId}`;
+  const jsonEvents = toInlineScriptJson(options.events);
+  const jsonDiagnostics = toInlineScriptJson(options.diagnostics || []);
+  const title = escapeHtmlText(options.title || `ShowAndTell DOM Session Replay - ${options.sessionId}`);
+  const sessionIdText = escapeHtmlText(options.sessionId);
   const durationSec = Math.max(1, options.durationSeconds);
 
   return `<!DOCTYPE html>
@@ -382,7 +403,7 @@ export function generateStandalonePlayerHtml(options: StandalonePlayerOptions): 
     <div class="brand">
       <span>🎬 ShowAndTell</span>
       <span class="badge">DOM Replay</span>
-      <span style="font-size: 11px; color: #94a3b8; font-weight: 400;">Session: ${options.sessionId}</span>
+      <span style="font-size: 11px; color: #94a3b8; font-weight: 400;">Session: ${sessionIdText}</span>
       <span class="view-badge" id="viewBadge"></span>
     </div>
   </header>
@@ -470,7 +491,7 @@ export function generateStandalonePlayerHtml(options: StandalonePlayerOptions): 
     iframe.style.width = viewW + 'px';
     iframe.style.height = viewH + 'px';
 
-    const cameraDataUri = ${JSON.stringify(options.cameraDataUri || null)};
+    const cameraDataUri = ${toInlineScriptJson(options.cameraDataUri || null)};
     let cameraWrapper = null;
     let cameraVideo = null;
 
