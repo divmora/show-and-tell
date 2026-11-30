@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.5.0](https://github.com/divmora/show-and-tell/compare/v0.4.0...v0.5.0) (2026-11-30)
+
+
+### Features
+
+* **sdk:** bake click effects into recorded video ([#38](https://github.com/divmora/show-and-tell/issues/38)) ([41ecc62](https://github.com/divmora/show-and-tell/commit/41ecc62c8375ee00a0b7fb3276f95e1755686e92))
+
+
+### Bug Fixes
+
+* resolve remaining medium CodeQL alerts ([#37](https://github.com/divmora/show-and-tell/issues/37)) ([dddc73f](https://github.com/divmora/show-and-tell/commit/dddc73f694055c77619b9ac2d65b306e3acb28c0))
+* **sdk:** prevent markup injection in DOM replayer and standalone player ([#36](https://github.com/divmora/show-and-tell/issues/36)) ([1e433f1](https://github.com/divmora/show-and-tell/commit/1e433f143b77ef1648533227f7e5ba6d117b1605))
+* **server:** block path traversal in direct upload endpoint ([#35](https://github.com/divmora/show-and-tell/issues/35)) ([953671e](https://github.com/divmora/show-and-tell/commit/953671e7e97f3f7d3524b44595fedc88f0ee5344))
+
+
+### Documentation
+
+* add Commercial section and pricing page ([#39](https://github.com/divmora/show-and-tell/issues/39)) ([1f997aa](https://github.com/divmora/show-and-tell/commit/1f997aa797926d8eebdb8083859484caa3939f2e))
+
+
+### Miscellaneous Chores
+
+* **deps:** bump all dependencies to latest ([#32](https://github.com/divmora/show-and-tell/issues/32)) ([5932bc3](https://github.com/divmora/show-and-tell/commit/5932bc380a79d0112ae71339987e20bdc385c8d1))
+
+
+### Continuous Integration
+
+* declare least-privilege workflow permissions ([#34](https://github.com/divmora/show-and-tell/issues/34)) ([ad3320a](https://github.com/divmora/show-and-tell/commit/ad3320a803fb204156e363da011e1941482d16ff))
+
 ## [0.4.0](https://github.com/divmora/show-and-tell/compare/v0.3.0...v0.4.0) (2026-10-08)
 
 
