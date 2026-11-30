@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
+import { rateLimit } from 'express-rate-limit';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -14,6 +15,17 @@ const PORT = process.env.PORT || 3000;
 // Enable CORS and JSON parsing
 app.use(cors());
 app.use(express.json());
+
+// Rate-limit every /api route (uploads, recordings list and file serving all hit
+// the filesystem). Generous enough for the demo; override with API_RATE_LIMIT.
+const apiRateLimit = Number.parseInt(process.env.API_RATE_LIMIT ?? '', 10);
+app.use('/api', rateLimit({
+  windowMs: 60 * 1000,
+  limit: Number.isFinite(apiRateLimit) && apiRateLimit > 0 ? apiRateLimit : 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many requests, please slow down.' }
+}));
 
 // Ensure uploads directory exists
 const uploadsDir = path.resolve(__dirname, '../uploads');

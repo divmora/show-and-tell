@@ -47,6 +47,17 @@ describe('Uploader Utilities', () => {
       const msg = extractErrorMessage(500, 'Internal Server Error', '');
       expect(msg).toBe('Upload failed with HTTP 500: Internal Server Error');
     });
+
+    it('strips HTML from short plain-text bodies', () => {
+      const msg = extractErrorMessage(502, 'Bad Gateway', '<html><body><h1>Bad   gateway</h1></body></html>');
+      expect(msg).toBe('Upload failed (502): Bad gateway');
+    });
+
+    it('leaves no angle brackets when tags are nested to evade stripping', () => {
+      const msg = extractErrorMessage(400, 'Bad Request', '<scr<b>ipt>alert(1)</scr</b>ipt> denied');
+      expect(msg).not.toMatch(/[<>]/);
+      expect(msg).toContain('denied');
+    });
   });
 
   describe('uploadBlobToPresignedTarget', () => {
