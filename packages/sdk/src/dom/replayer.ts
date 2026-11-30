@@ -342,11 +342,12 @@ export class DomReplayer {
     if (!doc) return;
     this.iframeDoc = doc;
 
-    const baseHref = typeof document !== 'undefined' && document.baseURI ? document.baseURI : window.location.href;
-
+    // Write a constant skeleton only. The page URL must never be interpolated
+    // into markup: a crafted URL or <base> value could break out of the attribute.
     doc.open();
-    doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><base href="${baseHref}"></head><body></body></html>`);
+    doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body></body></html>');
     doc.close();
+    this.injectBaseElement(doc);
 
     // Disable link navigations and pointer clicks inside replay iframe
     const style = doc.createElement('style');
@@ -357,6 +358,19 @@ export class DomReplayer {
     doc.head.appendChild(style);
 
     this.resetToStart();
+  }
+
+  /**
+   * Insert a <base> element pointing at the host page so relative CSS/assets in
+   * the replayed DOM resolve. Built with the DOM API (never via HTML strings) so
+   * the URL is always treated as data.
+   */
+  private injectBaseElement(doc: Document): void {
+    if (!doc.head) return;
+    const baseHref = typeof document !== 'undefined' && document.baseURI ? document.baseURI : window.location.href;
+    const base = doc.createElement('base');
+    base.href = baseHref;
+    doc.head.insertBefore(base, doc.head.firstChild);
   }
 
   private resetToStart(): void {
@@ -377,12 +391,7 @@ export class DomReplayer {
         this.iframeDoc.replaceChild(rootNode, this.iframeDoc.documentElement);
 
         // Inject <base> tag so relative CSS/assets resolve
-        const baseHref = typeof document !== 'undefined' && document.baseURI ? document.baseURI : window.location.href;
-        const base = this.iframeDoc.createElement('base');
-        base.href = baseHref;
-        if (this.iframeDoc.head) {
-          this.iframeDoc.head.insertBefore(base, this.iframeDoc.head.firstChild);
-        }
+        this.injectBaseElement(this.iframeDoc);
 
         // Re-inject safety style
         const style = this.iframeDoc.createElement('style');

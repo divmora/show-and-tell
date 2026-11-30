@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
+import { rateLimit } from 'express-rate-limit';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -14,6 +15,17 @@ const PORT = process.env.PORT || 3000;
 // Enable CORS and JSON parsing
 app.use(cors());
 app.use(express.json());
+
+// Rate-limit every /api route (uploads, recordings list and file serving all hit
+// the filesystem). Generous enough for the demo; override with API_RATE_LIMIT.
+const apiRateLimit = Number.parseInt(process.env.API_RATE_LIMIT ?? '', 10);
+app.use('/api', rateLimit({
+  windowMs: 60 * 1000,
+  limit: Number.isFinite(apiRateLimit) && apiRateLimit > 0 ? apiRateLimit : 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many requests, please slow down.' }
+}));
 
 // Ensure uploads directory exists
 const uploadsDir = path.resolve(__dirname, '../uploads');
@@ -51,7 +63,7 @@ app.post('/api/upload', upload.any(), (req, res) => {
     return res.status(400).json({ success: false, error: 'No recording file provided' });
   }
 
-  const { id, duration, mimeType, discontinueReason, mode } = req.body;
+  const { id, duration, mimeType, discontinueReason, mode } = req.body ?? {};
 
   console.log(`[ShowAndTell Server] Received recording upload:`, {
     filename: file.filename,
@@ -81,27 +93,55 @@ app.post('/api/upload', upload.any(), (req, res) => {
 // In-memory presigned ticket store for local simulation
 interface PresignedTicket {
   filename: string;
+  filePath: string;
   mimeType?: string;
   createdAt: number;
 }
 const presignedTickets = new Map<string, PresignedTicket>();
 
+// Extensions a presigned upload may keep. The saved name only ever uses these
+// constant values, never text taken from the request.
+const ALLOWED_EXTENSIONS: Readonly<Record<string, string>> = {
+  '.webm': '.webm',
+  '.mp4': '.mp4',
+  '.mkv': '.mkv',
+  '.json': '.json',
+  '.html': '.html'
+};
+
+// Resolve a server-generated filename inside uploadsDir, refusing anything that escapes it.
+function resolveUploadPath(filename: string): string | null {
+  const resolved = path.resolve(uploadsDir, filename);
+  if (!resolved.startsWith(uploadsDir + path.sep)) {
+    return null;
+  }
+  return resolved;
+}
+
 // Presigned URL generation endpoint (Simulates AWS S3, Cloudflare R2, Supabase)
 app.post('/api/upload/presigned-url', (req, res) => {
-  const { filename, mimeType, method = 'PUT' } = req.body;
+  const { filename, mimeType, method: requestedMethod } = req.body ?? {};
+  const isPost = String(requestedMethod ?? 'PUT').toUpperCase() === 'POST';
+  const method = isPost ? 'POST' : 'PUT';
   const ticketId = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-  const ext = path.extname(filename || '') || (mimeType?.includes('json') ? '.json' : '.webm');
+  const requestedExt = path.extname(typeof filename === 'string' ? filename : '').toLowerCase();
+  const ext = Object.hasOwn(ALLOWED_EXTENSIONS, requestedExt)
+    ? ALLOWED_EXTENSIONS[requestedExt]
+    : (typeof mimeType === 'string' && mimeType.includes('json') ? '.json' : '.webm');
   const savedFilename = `show-and-tell-direct-${ticketId}${ext}`;
+  const filePath = resolveUploadPath(savedFilename);
+  if (!filePath) {
+    return res.status(500).json({ success: false, error: 'Could not allocate upload path' });
+  }
 
   presignedTickets.set(ticketId, {
     filename: savedFilename,
+    filePath,
     mimeType,
     createdAt: Date.now()
   });
 
-  const isPost = method.toUpperCase() === 'POST';
-
-  console.log(`[ShowAndTell Server] Generated presigned ${method} ticket:`, {
+  console.log('[ShowAndTell Server] Generated presigned %s ticket:', method, {
     ticketId,
     savedFilename,
     mimeType
@@ -135,9 +175,14 @@ app.post('/api/upload/presigned-url', (req, res) => {
 
 // Direct streaming PUT upload endpoint (Simulates direct S3 / R2 / Supabase upload)
 app.put('/api/upload/direct/:ticketId', (req, res) => {
-  const ticket = presignedTickets.get(req.params.ticketId);
-  const filename = ticket ? ticket.filename : `show-and-tell-direct-${req.params.ticketId}.webm`;
-  const filePath = path.join(uploadsDir, filename);
+  // Only tickets issued by /api/upload/presigned-url are accepted, and the file
+  // path comes from that ticket, so nothing in the URL ever reaches the filesystem.
+  const { ticketId } = req.params;
+  const ticket = presignedTickets.get(ticketId);
+  if (!ticket) {
+    return res.status(404).json({ success: false, error: 'Unknown or expired upload ticket' });
+  }
+  const { filename, filePath } = ticket;
   const writeStream = fs.createWriteStream(filePath);
 
   console.log(`[ShowAndTell Server] Streaming direct PUT upload: ${filename}`);
@@ -147,7 +192,7 @@ app.put('/api/upload/direct/:ticketId', (req, res) => {
   writeStream.on('finish', () => {
     const stats = fs.existsSync(filePath) ? fs.statSync(filePath) : { size: 0 };
     console.log(`[ShowAndTell Server] Finished direct PUT upload: ${filename} (${stats.size} bytes)`);
-    presignedTickets.delete(req.params.ticketId);
+    presignedTickets.delete(ticketId);
     res.status(200).json({
       success: true,
       message: 'Direct presigned PUT completed',
@@ -167,7 +212,7 @@ app.post('/api/upload/direct-post', upload.any(), (req, res) => {
   const file = (req.files && Array.isArray(req.files) && req.files.length > 0) ? req.files[0] : req.file;
   console.log(`[ShowAndTell Server] Received direct presigned POST form upload:`, {
     filename: file?.filename,
-    ticketId: req.body.ticketId
+    ticketId: req.body?.ticketId
   });
 
   // S3 Presigned POST returns 204 No Content on success
@@ -202,7 +247,9 @@ app.get('/health', (_req, res) => {
 
 // Simulation endpoint for demo diagnostics breadcrumbs
 app.all('/api/simulate-failure', (req, res) => {
-  const status = parseInt(req.query.status as string, 10) || 500;
+  const requested = parseInt(req.query.status as string, 10);
+  // Express 5 throws on codes outside 100-999; keep the demo to 4xx/5xx.
+  const status = requested >= 400 && requested <= 599 ? requested : 500;
   res.status(status).json({
     success: false,
     error: req.query.error || 'InternalServerError',

@@ -52,7 +52,15 @@ export function extractErrorMessage(status: number, statusText: string, response
   }
 
   // Fallback to truncated plain text if brief
-  const trimmed = responseText.trim().replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  // Strip tags until nothing changes (one pass can leave `<script` behind,
+  // e.g. from `<scr<b>ipt>`), then drop any stray angle brackets.
+  let stripped = responseText;
+  let previous: string;
+  do {
+    previous = stripped;
+    stripped = stripped.replace(/<[^>]*>/g, '');
+  } while (stripped !== previous);
+  const trimmed = stripped.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
   if (trimmed.length > 0 && trimmed.length <= 150) {
     return `Upload failed (${status}): ${trimmed}`;
   }

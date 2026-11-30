@@ -486,7 +486,12 @@ document.addEventListener('DOMContentLoaded', () => {
       let uploadEndpoint = undefined;
       const uploadChoice = uploadModeSelect ? uploadModeSelect.value : 'presigned';
 
-      if (uploadChoice === 'presigned' && !window.location.origin.includes('github.io')) {
+      // The GitHub Pages build has no upload server; match the host exactly so
+      // look-alike hosts (e.g. github.io.example.com) aren't treated as Pages.
+      const host = window.location.hostname;
+      const isGitHubPages = host === 'github.io' || host.endsWith('.github.io');
+
+      if (uploadChoice === 'presigned' && !isGitHubPages) {
         uploadConfig = {
           getPresignedUrl: async (context) => {
             const res = await fetch('/api/upload/presigned-url', {
@@ -507,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.log(`[ShowAndTell Demo] Presigned upload progress: ${p.percent}% (${p.fileType})`);
           }
         };
-      } else if (uploadChoice === 'server' && !window.location.origin.includes('github.io')) {
+      } else if (uploadChoice === 'server' && !isGitHubPages) {
         uploadEndpoint = '/api/upload';
       }
 

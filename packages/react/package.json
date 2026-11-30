@@ -45,16 +45,16 @@
     "@divmora/show-and-tell": "workspace:*"
   },
   "devDependencies": {
-    "@testing-library/react": "^16.2.0",
-    "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@typescript/typescript6": "^6.0.2",
-    "jsdom": "^26.0.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
-    "vite": "^8.3.3",
+    "vite": "^8.4.0",
     "vite-plugin-dts": "^5.1.2",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   }
 }

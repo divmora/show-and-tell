@@ -180,7 +180,7 @@ describe('CursorEffectsManager', () => {
     vi.runAllTimers();
 
     expect(spotlightLayer.classList.contains('is-active')).toBe(true);
-    expect(spotlightLayer.style.background).toContain('circle 100px at 300px 400px');
+    expect(spotlightLayer.style.background).toMatch(/radial-gradient\((circle )?100px at 300px 400px/);
 
     // Toggle off
     manager.setSpotlight(false);
