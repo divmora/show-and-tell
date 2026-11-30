@@ -21,6 +21,7 @@ import { DomRecorder } from '../dom/recorder';
 import { DiagnosticsCollector } from '../diagnostics/collector';
 import { CameraBubble } from '../camera/bubble';
 import { VideoCompositor } from '../camera/compositor';
+import { VideoClickCompositor } from '../effects/video-click-compositor';
 import { PipController } from '../ui/pip-controller';
 import { CursorEffectsManager } from '../ui/cursor-effects';
 import { TelestratorOverlay } from '../ui/telestrator';
@@ -47,6 +48,7 @@ export class RecorderEngine {
   private cameraBlob?: Blob;
   private cameraUrl?: string;
   private videoCompositor?: VideoCompositor;
+  private videoClickCompositor?: VideoClickCompositor;
   private diagnosticsCollector?: DiagnosticsCollector;
   private combinedStream?: MediaStream;
   private audioMixer?: AudioMixer;
@@ -587,6 +589,22 @@ export class RecorderEngine {
     if (this.videoCompositor) {
       videoStreamToRecord = this.videoCompositor.start();
     }
+
+    // Video Click Effects (in-page visual click feedback baked directly into the video)
+    const clickEffectsConfig = typeof config.videoClickEffects === 'object'
+      ? config.videoClickEffects
+      : (config.videoClickEffects === true ? {} : undefined);
+
+    if (clickEffectsConfig && clickEffectsConfig.style !== 'none') {
+      // Pass the surface from the original capture: the camera-composited stream doesn't report it.
+      const captureSurface = this.displayStream.getVideoTracks()[0]?.getSettings?.()?.displaySurface;
+      this.videoClickCompositor = new VideoClickCompositor(videoStreamToRecord, clickEffectsConfig, captureSurface);
+      videoStreamToRecord = this.videoClickCompositor.start();
+      if (!this.videoClickCompositor.active) {
+        this.videoClickCompositor = undefined;
+      }
+    }
+
     const videoTracks = videoStreamToRecord.getVideoTracks();
     this.combinedStream = new MediaStream([
       ...videoTracks,
@@ -760,8 +778,10 @@ export class RecorderEngine {
     // 13. Mount cursor effects (click ripple and spotlight)
     if (config.cursorEffects !== false) {
       const cursorConfig = typeof config.cursorEffects === 'object' ? config.cursorEffects : {};
+      // When click effects are drawn into the video, the on-page ripple would show up a second time.
+      const clickRippleDefault = !this.videoClickCompositor?.active;
       this.cursorEffects = new CursorEffectsManager(this.activeSession, {
-        clickRipple: config.clickRipple ?? cursorConfig.clickRipple ?? true,
+        clickRipple: config.clickRipple ?? cursorConfig.clickRipple ?? clickRippleDefault,
         spotlight: config.spotlight ?? cursorConfig.spotlight ?? false,
         ...cursorConfig
       });
@@ -931,6 +951,10 @@ export class RecorderEngine {
     if (this.videoCompositor) {
       this.videoCompositor.destroy();
       this.videoCompositor = undefined;
+    }
+    if (this.videoClickCompositor) {
+      this.videoClickCompositor.destroy();
+      this.videoClickCompositor = undefined;
     }
     if (this.cameraStream) {
       this.cameraStream.getTracks().forEach((track) => track.stop());
@@ -1110,6 +1134,10 @@ export class RecorderEngine {
     if (this.videoCompositor) {
       this.videoCompositor.destroy();
       this.videoCompositor = undefined;
+    }
+    if (this.videoClickCompositor) {
+      this.videoClickCompositor.destroy();
+      this.videoClickCompositor = undefined;
     }
     if (this.cameraStream) {
       this.cameraStream.getTracks().forEach(track => track.stop());

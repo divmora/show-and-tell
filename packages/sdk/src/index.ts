@@ -34,6 +34,7 @@ export * from './dom';
 export * from './editor';
 export * from './diagnostics';
 export * from './camera';
+export * from './effects';
 export { AudioMixer } from './core/audio-mixer';
 export { AudioLevelMeter } from './core/audio-meter';
 export { DurationTracker } from './core/duration-tracker';

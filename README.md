@@ -153,6 +153,7 @@ function CustomRecorder() {
 | `countdown` | `number \| boolean \| CountdownConfig` | `3` | Pre-recording countdown overlay (`3`, `2`, `1`, `Go!`) with audio tick chimes, "Start Now" skip button, and "Cancel" button. Set to `0` or `false` to disable. |
 | `audioMeter` | `boolean \| AudioMeterConfig` | `true` | Real-time 3-segment microphone VU level meter and silent microphone warning alert when mic is unmuted but silent for >5 seconds. |
 | `cursorEffects` | `boolean \| CursorEffectsConfig` | `true` | Cursor interaction feedback (click ripple animations and toggleable cursor spotlight). |
+| `videoClickEffects` | `boolean \| VideoClickEffectsConfig` | `undefined` | Draws click feedback (`style: 'ripple' \| 'dot'`, `color`, `rightClickColor`, `radius`, `durationMs`) into the recorded video instead of on the user's screen. Only applies when the user shares **this browser tab**; for a window or whole-screen share it is skipped with a console warning, because the page's position in the video can't be known. While active, the on-page `clickRipple` defaults to off so clicks don't show twice. |
 | `theme` | `ThemeConfig` | `undefined` | Custom theme tokens and white-label styling (`mode`, `primaryColor`, `borderRadius`, `fontFamily`, `cssVariables`). Injected via `--sat-*` CSS custom properties into isolated Shadow DOM roots and Document PiP. |
 | `filename` | `string` | `'recording'` | Default base filename for the exported recording file. |
 | `uploadEndpoint` | `string` | `undefined` | Optional server URL to enable 1-click video upload in preview modal. |

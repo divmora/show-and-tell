@@ -263,6 +263,26 @@ export interface CursorEffectsConfig {
   spotlightRing?: boolean;
 }
 
+export type VideoClickStyle = 'dot' | 'ripple' | 'none';
+
+export interface VideoClickEffectsConfig {
+  /**
+   * Click feedback visual style baked into recorded video:
+   * - 'ripple': expanding animated ripple ring (default)
+   * - 'dot': minimalist clean dot pulse (CleanShot style)
+   * - 'none': disabled / no visual effect
+   */
+  style?: VideoClickStyle;
+  /** Primary / left-click effect color hex or rgba (default: '#3b82f6') */
+  color?: string;
+  /** Optional distinct color for right-click / context menu clicks (default: '#f59e0b') */
+  rightClickColor?: string;
+  /** Maximum effect radius in pixels (default: 48 for ripple, 12 for dot) */
+  radius?: number;
+  /** Animation duration in milliseconds (default: 450 for ripple, 180 for dot) */
+  durationMs?: number;
+}
+
 export interface CountdownConfig {
   /** Duration in seconds for pre-recording countdown (default: 3) */
   seconds?: number;
@@ -396,6 +416,12 @@ export interface ShowAndTellConfig {
   clickRipple?: boolean;
   /** Shorthand to enable/disable cursor spotlight dimming mode (default: false) */
   spotlight?: boolean;
+  /**
+   * Visual click feedback effects baked into the recorded video stream for in-page actions.
+   * Renders directly into the output video without displaying visible DOM elements or rings on the user's screen.
+   * (default: undefined / disabled)
+   */
+  videoClickEffects?: boolean | VideoClickEffectsConfig;
   /** Maximum recording duration in seconds (e.g. 120) or string format (e.g. '2m', '30s', '1h'). Recording will automatically discontinue after this time. */
   maxDuration?: number | string;
   /** Threshold in seconds before maxDuration to trigger warning indicators (default: 10s). */
