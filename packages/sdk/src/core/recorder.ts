@@ -27,6 +27,7 @@ import { TelestratorOverlay } from '../ui/telestrator';
 import { CountdownOverlay } from '../ui/countdown';
 import { formatDuration } from '../utils/time';
 import { HotkeyManager } from '../ui/hotkeys';
+import { randomId } from '../utils/random';
 
 export class RecorderEngine {
   private activeSession?: RecordingSessionImpl;
@@ -202,7 +203,7 @@ export class RecorderEngine {
       }
     }
 
-    const sessionId = `sat_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    const sessionId = `sat_${Date.now()}_${randomId(7)}`;
     const mimeType = mode === 'dom' ? 'application/json' : getPreferredMimeType();
     const timeslice = config.timeslice ?? 1000;
     const shouldPersist = config.storage !== false && (typeof config.storage !== 'object' || config.storage.enabled !== false);
