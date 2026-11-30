@@ -81,21 +81,26 @@ app.post('/api/upload', upload.any(), (req, res) => {
 // In-memory presigned ticket store for local simulation
 interface PresignedTicket {
   filename: string;
+  filePath: string;
   mimeType?: string;
   createdAt: number;
 }
 const presignedTickets = new Map<string, PresignedTicket>();
 
-// Ticket ids are generated as `<timestamp>-<random>`; anything else is rejected
-// so request params can never smuggle path separators or `..` into a filename.
-const TICKET_ID_PATTERN = /^[0-9]{1,20}-[0-9]{1,20}$/;
-// Only short alphanumeric extensions (e.g. .webm, .json, .mp4) are kept.
-const SAFE_EXT_PATTERN = /^\.[a-z0-9]{1,10}$/i;
+// Extensions a presigned upload may keep. The saved name only ever uses these
+// constant values, never text taken from the request.
+const ALLOWED_EXTENSIONS: Readonly<Record<string, string>> = {
+  '.webm': '.webm',
+  '.mp4': '.mp4',
+  '.mkv': '.mkv',
+  '.json': '.json',
+  '.html': '.html'
+};
 
-// Resolve a filename inside uploadsDir, refusing anything that escapes it.
+// Resolve a server-generated filename inside uploadsDir, refusing anything that escapes it.
 function resolveUploadPath(filename: string): string | null {
   const resolved = path.resolve(uploadsDir, filename);
-  if (path.dirname(resolved) !== uploadsDir) {
+  if (!resolved.startsWith(uploadsDir + path.sep)) {
     return null;
   }
   return resolved;
@@ -107,14 +112,19 @@ app.post('/api/upload/presigned-url', (req, res) => {
   const isPost = String(requestedMethod ?? 'PUT').toUpperCase() === 'POST';
   const method = isPost ? 'POST' : 'PUT';
   const ticketId = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-  const requestedExt = path.extname(typeof filename === 'string' ? filename : '');
-  const ext = SAFE_EXT_PATTERN.test(requestedExt)
-    ? requestedExt.toLowerCase()
+  const requestedExt = path.extname(typeof filename === 'string' ? filename : '').toLowerCase();
+  const ext = Object.hasOwn(ALLOWED_EXTENSIONS, requestedExt)
+    ? ALLOWED_EXTENSIONS[requestedExt]
     : (typeof mimeType === 'string' && mimeType.includes('json') ? '.json' : '.webm');
   const savedFilename = `show-and-tell-direct-${ticketId}${ext}`;
+  const filePath = resolveUploadPath(savedFilename);
+  if (!filePath) {
+    return res.status(500).json({ success: false, error: 'Could not allocate upload path' });
+  }
 
   presignedTickets.set(ticketId, {
     filename: savedFilename,
+    filePath,
     mimeType,
     createdAt: Date.now()
   });
@@ -153,17 +163,14 @@ app.post('/api/upload/presigned-url', (req, res) => {
 
 // Direct streaming PUT upload endpoint (Simulates direct S3 / R2 / Supabase upload)
 app.put('/api/upload/direct/:ticketId', (req, res) => {
+  // Only tickets issued by /api/upload/presigned-url are accepted, and the file
+  // path comes from that ticket, so nothing in the URL ever reaches the filesystem.
   const { ticketId } = req.params;
-  if (!TICKET_ID_PATTERN.test(ticketId)) {
-    return res.status(400).json({ success: false, error: 'Invalid ticket id' });
-  }
-
   const ticket = presignedTickets.get(ticketId);
-  const filename = ticket ? ticket.filename : `show-and-tell-direct-${ticketId}.webm`;
-  const filePath = resolveUploadPath(filename);
-  if (!filePath) {
-    return res.status(400).json({ success: false, error: 'Invalid upload path' });
+  if (!ticket) {
+    return res.status(404).json({ success: false, error: 'Unknown or expired upload ticket' });
   }
+  const { filename, filePath } = ticket;
   const writeStream = fs.createWriteStream(filePath);
 
   console.log(`[ShowAndTell Server] Streaming direct PUT upload: ${filename}`);
