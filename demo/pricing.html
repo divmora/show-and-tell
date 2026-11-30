@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShowAndTell Pricing - Free SDK, Self-Hosted Inbox Licences</title>
+  <meta name="description" content="ShowAndTell's screen recording SDK is free and open source. Pro and Enterprise licences add a self-hosted Inbox for recordings, connectors, SSO and SDK warranty." />
+  <meta name="author" content="DIVMORA Technologies" />
+  <link rel="canonical" href="https://show-and-tell.divmora.com/pricing.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://show-and-tell.divmora.com/pricing.html" />
+  <meta property="og:title" content="ShowAndTell Pricing" />
+  <meta property="og:description" content="Free open-source SDK. Pro and Enterprise licences for the self-hosted ShowAndTell Inbox." />
+  <meta property="og:site_name" content="ShowAndTell by DIVMORA" />
+
+  <link rel="stylesheet" href="demo.css?v=3" />
+  <style>
+    .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; margin-bottom: 32px; flex-wrap: wrap; gap: 12px; }
+    .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none !important; font-weight: 700; font-size: 16px; color: #f0f6fc; }
+    .nav-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .nav-link { color: #8b949e !important; text-decoration: none !important; font-size: 13px; font-weight: 500; }
+    .nav-link[aria-current="page"] { color: #f0f6fc !important; }
+
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 8px 0 28px; }
+    .plan { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .plan-featured { border-color: rgba(59, 130, 246, 0.55); box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25); }
+    .plan-name { font-size: 18px; font-weight: 700; }
+    .plan-status { display: inline-block; width: fit-content; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 9999px; }
+    .status-now { color: #34d399; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status-soon { color: #fbbf24; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .plan-price { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+    .plan-price small { font-size: 13px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
+    .plan-terms { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+    .plan ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.45; }
+    .plan li::before { content: "✓"; color: var(--success); font-weight: 700; margin-right: 8px; }
+    .plan li.later::before { content: "◷"; color: var(--warning); }
+    .plan-cta { margin-top: auto; display: inline-flex; justify-content: center; font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 10px; text-decoration: none !important; }
+    .cta-primary { background: #2563eb; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.2); }
+    .cta-secondary { background: rgba(255, 255, 255, 0.08); color: #f0f6fc !important; border: 1px solid rgba(255, 255, 255, 0.22); }
+
+    .section { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 24px; margin-bottom: 18px; }
+    .section h2 { font-size: 18px; margin-bottom: 12px; }
+    .section p, .section li { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+    .section ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .section a { color: #60a5fa; }
+    .compare { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .compare th, .compare td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--card-border); }
+    .compare th { color: var(--text-secondary); font-weight: 600; }
+    .compare td:not(:first-child), .compare th:not(:first-child) { text-align: center; }
+    .table-wrap { overflow-x: auto; }
+    .fine { font-size: 12.5px; color: var(--text-secondary); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a class="nav-brand" href="index.html">
+        <span class="nav-logo">🎬</span>
+        <span class="nav-title">ShowAndTell</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html#playground" class="nav-link">Playground</a>
+        <a href="index.html#use-cases" class="nav-link">Use Cases</a>
+        <a href="pricing.html" class="nav-link" aria-current="page">Pricing</a>
+        <a href="https://github.com/divmora/show-and-tell" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="badge">Pricing</div>
+      <h1>The SDK is free. The Inbox is how teams scale it.</h1>
+      <p class="subtitle">
+        The ShowAndTell SDK is Apache-2.0 open source and free in production. The self-hosted ShowAndTell Inbox receives, replays and routes those recordings on your own infrastructure.
+      </p>
+    </header>
+
+    <div class="plans">
+      <div class="plan">
+        <span class="plan-status status-now">Available now</span>
+        <div class="plan-name">Free</div>
+        <div class="plan-price">₹0</div>
+        <div class="plan-terms">Apache-2.0 SDK, plus the Inbox free tier when it launches.</div>
+        <ul>
+          <li>Full SDK: pixel and DOM recording, audio mixing, camera bubble, PII masking, reload recovery</li>
+          <li>Commercial and production use, no royalty</li>
+          <li class="later">Inbox free tier: 1 project, 3 users, 30-day retention</li>
+          <li>Community support on GitHub</li>
+        </ul>
+        <a class="plan-cta cta-secondary" href="https://github.com/divmora/show-and-tell#readme" target="_blank" rel="noopener noreferrer">Get started</a>
+      </div>
+
+      <div class="plan">
+        <span class="plan-status status-soon">Early access</span>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">₹36,000 <small>/ instance / year</small></div>
+        <div class="plan-terms">Excl. GST. Quarterly ₹9,900 and monthly ₹3,600 terms available.</div>
+        <ul>
+          <li class="later">Inbox: unlimited projects, 25 users, 1-year retention</li>
+          <li class="later">Comments, status and assignees on recordings</li>
+          <li class="later">Jira, Linear, GitHub Issues and Slack connectors</li>
+          <li>SDK warranty and IP indemnity</li>
+          <li>P1 support response within 4 business hours (IST, Mon–Fri)</li>
+        </ul>
+        <a class="plan-cta cta-secondary" href="mailto:sales@divmora.com?subject=ShowAndTell%20Inbox%20early%20access">Join early access</a>
+      </div>
+
+      <div class="plan plan-featured">
+        <span class="plan-status status-now">Available now</span>
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price">₹1,80,000 <small>/ instance / year</small></div>
+        <div class="plan-terms">Excl. GST. Quarterly ₹49,500 and monthly ₹18,000 terms available.</div>
+        <ul>
+          <li>SDK warranty, IP indemnity and priority bug-fix releases from day one</li>
+          <li class="later">Inbox key at launch: unlimited projects and users, custom retention</li>
+          <li class="later">OIDC SSO, custom roles, audit log, server-side redaction</li>
+          <li class="later">All connectors, including Zendesk, Freshdesk and Intercom</li>
+          <li>Onboarding included with the first annual term</li>
+          <li>P1 support response within 4 business hours (IST, Mon–Fri)</li>
+        </ul>
+        <a class="plan-cta cta-primary" href="mailto:sales@divmora.com?subject=ShowAndTell%20Enterprise%20quote">Request a quote</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>What's in each plan</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr><th>Capability</th><th>Free</th><th>Pro</th><th>Enterprise</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Open-source SDK (Apache-2.0)</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Inbox projects</td><td>1</td><td>Unlimited</td><td>Unlimited</td></tr>
+            <tr><td>Inbox users</td><td>3</td><td>25</td><td>Unlimited</td></tr>
+            <tr><td>Recording retention</td><td>30 days</td><td>1 year</td><td>Custom, legal hold</td></tr>
+            <tr><td>Replay, share links, diagnostics view</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Outgoing webhooks</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Comments, status, assignees</td><td>—</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Jira, Linear, GitHub Issues, Slack</td><td>—</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Zendesk, Freshdesk, Intercom</td><td>—</td><td>—</td><td>✓</td></tr>
+            <tr><td>OIDC SSO, custom roles, audit log</td><td>—</td><td>—</td><td>✓</td></tr>
+            <tr><td>SDK warranty and IP indemnity</td><td>—</td><td>✓</td><td>✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">◷ marks Inbox features that arrive with the Inbox release. Enterprise licences bought now cover SDK assurance from day one and include the Inbox key when it launches.</p>
+    </div>
+
+    <div class="section">
+      <h2>How licensing works</h2>
+      <ul>
+        <li><strong>Self-hosted only.</strong> The Inbox runs on your infrastructure; recordings never leave it. DIVMORA does not host or process your recordings.</li>
+        <li><strong>Licence keys, checked offline.</strong> Paid features unlock with a DIVMORA licence key. An expired key keeps working for a 14-day grace period, then the Inbox falls back to free-tier limits without locking your data.</li>
+        <li><strong>Licences.</strong> SDK: Apache License 2.0. Inbox: Elastic License 2.0, which allows free self-hosting but not resale as a hosted service.</li>
+        <li><strong>Billing.</strong> Prices are per Inbox instance, in INR, excluding 18% GST, payable in advance.</li>
+      </ul>
+      <p class="fine">Questions or a custom deployment? Write to <a href="mailto:sales@divmora.com">sales@divmora.com</a>.</p>
+    </div>
+
+    <footer class="demo-footer">
+      <p><strong>ShowAndTell</strong> is developed by <a href="https://divmora.com" target="_blank" rel="noopener noreferrer">DIVMORA Technologies</a>.</p>
+      <div class="footer-links">
+        <a href="index.html">Live Playground</a>
+        <span class="dot">•</span>
+        <a href="https://github.com/divmora/show-and-tell" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <span class="dot">•</span>
+        <a href="https://github.com/divmora/show-and-tell#readme" target="_blank" rel="noopener noreferrer">Documentation</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
