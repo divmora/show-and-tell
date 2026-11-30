@@ -7,7 +7,7 @@
 [![CI/CD](https://github.com/divmora/show-and-tell/actions/workflows/ci.yml/badge.svg)](https://github.com/divmora/show-and-tell/actions)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Bundled_with-Vite-646CFF)](https://vitejs.dev/)
-[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-22c55e?logo=github)](https://divmora.github.io/show-and-tell/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-show--and--tell.divmora.com-22c55e?logo=github)](https://show-and-tell.divmora.com/)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/divmora/show-and-tell)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-green.svg)](SECURITY.md)
 
@@ -393,9 +393,28 @@ make demo
 
 ---
 
+## 💼 Commercial
+
+The SDK in this repository is free and stays free. **ShowAndTell Inbox** is a self-hosted backend and dashboard that receives, replays and routes the recordings the SDK captures, licensed per instance by [DIVMORA Technologies](https://divmora.com).
+
+| | Free | Pro | Enterprise |
+| --- | --- | --- | --- |
+| Price (per instance / year, excl. GST) | ₹0 | ₹36,000 | ₹1,80,000 |
+| Status | Available | Early access | Available |
+| SDK (Apache-2.0) | ✓ | ✓ | ✓ |
+| Inbox projects / users / retention | 1 / 3 / 30 days | Unlimited / 25 / 1 year | Unlimited / unlimited / custom |
+| Connectors | Webhooks | + Jira, Linear, GitHub Issues, Slack | + Zendesk, Freshdesk, Intercom |
+| SSO, custom roles, audit log | — | — | ✓ |
+| SDK warranty and IP indemnity | — | ✓ | ✓ |
+| P1 support response | Community | 4 business hours (IST, Mon–Fri) | 4 business hours (IST, Mon–Fri) |
+
+Quarterly and monthly terms are available. The Inbox is in development: Enterprise licences bought now include SDK warranty and indemnity from day one and the Inbox key at launch. See **[show-and-tell.divmora.com/pricing.html](https://show-and-tell.divmora.com/pricing.html)**, or email **[sales@divmora.com](mailto:sales@divmora.com)** for a quote or early access.
+
+---
+
 ## 📄 License
 
 This repository is licensed under the **Apache License, Version 2.0**.
 
 - **Free and Open Source**: Permitted for commercial and non-commercial use, modification, distribution, and private or production deployments without royalty.
-- **Enterprise & Custom Integration**: For commercial inquiries, dedicated sponsorship, or bespoke integrations, contact **[contact@divmora.com](mailto:contact@divmora.com)** or visit **[divmora.com](https://divmora.com)**.
+- **Commercial licences**: ShowAndTell Inbox and SDK assurance are sold separately; see [Commercial](#-commercial) above or contact **[sales@divmora.com](mailto:sales@divmora.com)**.
