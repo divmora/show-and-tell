@@ -86,13 +86,31 @@ interface PresignedTicket {
 }
 const presignedTickets = new Map<string, PresignedTicket>();
 
+// Ticket ids are generated as `<timestamp>-<random>`; anything else is rejected
+// so request params can never smuggle path separators or `..` into a filename.
+const TICKET_ID_PATTERN = /^[0-9]{1,20}-[0-9]{1,20}$/;
+// Only short alphanumeric extensions (e.g. .webm, .json, .mp4) are kept.
+const SAFE_EXT_PATTERN = /^\.[a-z0-9]{1,10}$/i;
+
+// Resolve a filename inside uploadsDir, refusing anything that escapes it.
+function resolveUploadPath(filename: string): string | null {
+  const resolved = path.resolve(uploadsDir, filename);
+  if (path.dirname(resolved) !== uploadsDir) {
+    return null;
+  }
+  return resolved;
+}
+
 // Presigned URL generation endpoint (Simulates AWS S3, Cloudflare R2, Supabase)
 app.post('/api/upload/presigned-url', (req, res) => {
   const { filename, mimeType, method: requestedMethod } = req.body ?? {};
   const isPost = String(requestedMethod ?? 'PUT').toUpperCase() === 'POST';
   const method = isPost ? 'POST' : 'PUT';
   const ticketId = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-  const ext = path.extname(filename || '') || (mimeType?.includes('json') ? '.json' : '.webm');
+  const requestedExt = path.extname(typeof filename === 'string' ? filename : '');
+  const ext = SAFE_EXT_PATTERN.test(requestedExt)
+    ? requestedExt.toLowerCase()
+    : (typeof mimeType === 'string' && mimeType.includes('json') ? '.json' : '.webm');
   const savedFilename = `show-and-tell-direct-${ticketId}${ext}`;
 
   presignedTickets.set(ticketId, {
@@ -135,9 +153,17 @@ app.post('/api/upload/presigned-url', (req, res) => {
 
 // Direct streaming PUT upload endpoint (Simulates direct S3 / R2 / Supabase upload)
 app.put('/api/upload/direct/:ticketId', (req, res) => {
-  const ticket = presignedTickets.get(req.params.ticketId);
-  const filename = ticket ? ticket.filename : `show-and-tell-direct-${req.params.ticketId}.webm`;
-  const filePath = path.join(uploadsDir, filename);
+  const { ticketId } = req.params;
+  if (!TICKET_ID_PATTERN.test(ticketId)) {
+    return res.status(400).json({ success: false, error: 'Invalid ticket id' });
+  }
+
+  const ticket = presignedTickets.get(ticketId);
+  const filename = ticket ? ticket.filename : `show-and-tell-direct-${ticketId}.webm`;
+  const filePath = resolveUploadPath(filename);
+  if (!filePath) {
+    return res.status(400).json({ success: false, error: 'Invalid upload path' });
+  }
   const writeStream = fs.createWriteStream(filePath);
 
   console.log(`[ShowAndTell Server] Streaming direct PUT upload: ${filename}`);
@@ -147,7 +173,7 @@ app.put('/api/upload/direct/:ticketId', (req, res) => {
   writeStream.on('finish', () => {
     const stats = fs.existsSync(filePath) ? fs.statSync(filePath) : { size: 0 };
     console.log(`[ShowAndTell Server] Finished direct PUT upload: ${filename} (${stats.size} bytes)`);
-    presignedTickets.delete(req.params.ticketId);
+    presignedTickets.delete(ticketId);
     res.status(200).json({
       success: true,
       message: 'Direct presigned PUT completed',
