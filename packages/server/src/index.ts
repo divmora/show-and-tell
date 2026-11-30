@@ -51,7 +51,7 @@ app.post('/api/upload', upload.any(), (req, res) => {
     return res.status(400).json({ success: false, error: 'No recording file provided' });
   }
 
-  const { id, duration, mimeType, discontinueReason, mode } = req.body;
+  const { id, duration, mimeType, discontinueReason, mode } = req.body ?? {};
 
   console.log(`[ShowAndTell Server] Received recording upload:`, {
     filename: file.filename,
@@ -88,7 +88,7 @@ const presignedTickets = new Map<string, PresignedTicket>();
 
 // Presigned URL generation endpoint (Simulates AWS S3, Cloudflare R2, Supabase)
 app.post('/api/upload/presigned-url', (req, res) => {
-  const { filename, mimeType, method = 'PUT' } = req.body;
+  const { filename, mimeType, method = 'PUT' } = req.body ?? {};
   const ticketId = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
   const ext = path.extname(filename || '') || (mimeType?.includes('json') ? '.json' : '.webm');
   const savedFilename = `show-and-tell-direct-${ticketId}${ext}`;
@@ -167,7 +167,7 @@ app.post('/api/upload/direct-post', upload.any(), (req, res) => {
   const file = (req.files && Array.isArray(req.files) && req.files.length > 0) ? req.files[0] : req.file;
   console.log(`[ShowAndTell Server] Received direct presigned POST form upload:`, {
     filename: file?.filename,
-    ticketId: req.body.ticketId
+    ticketId: req.body?.ticketId
   });
 
   // S3 Presigned POST returns 204 No Content on success
@@ -202,7 +202,9 @@ app.get('/health', (_req, res) => {
 
 // Simulation endpoint for demo diagnostics breadcrumbs
 app.all('/api/simulate-failure', (req, res) => {
-  const status = parseInt(req.query.status as string, 10) || 500;
+  const requested = parseInt(req.query.status as string, 10);
+  // Express 5 throws on codes outside 100-999; keep the demo to 4xx/5xx.
+  const status = requested >= 400 && requested <= 599 ? requested : 500;
   res.status(status).json({
     success: false,
     error: req.query.error || 'InternalServerError',
