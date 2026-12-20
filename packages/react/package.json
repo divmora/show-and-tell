@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@typescript/typescript6": "^6.0.2",
     "jsdom": "^31.0.1",
